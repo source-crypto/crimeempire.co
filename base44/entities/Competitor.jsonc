@@ -1,0 +1,176 @@
+{
+  "name": "Competitor",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "industry": {
+      "type": "string",
+      "enum": [
+        "Advanced Manufacturing",
+        "Automation",
+        "Logistics",
+        "Energy",
+        "Robotics",
+        "Software",
+        "Transportation",
+        "Biotechnology",
+        "Retail",
+        "Finance",
+        "Construction",
+        "Entertainment",
+        "Renewable Systems",
+        "Smart Infrastructure",
+        "Virtual Entertainment",
+        "Space Technology"
+      ]
+    },
+    "founded_tick": {
+      "type": "number",
+      "default": 0
+    },
+    "hq_district": {
+      "type": "string"
+    },
+    "ceo_style": {
+      "type": "string",
+      "enum": [
+        "aggressive_innovator",
+        "conservative",
+        "expansionist",
+        "specialist",
+        "cooperative"
+      ]
+    },
+    "strategy": {
+      "type": "string",
+      "enum": [
+        "expansion",
+        "innovation",
+        "price_competition",
+        "premium",
+        "partnership"
+      ]
+    },
+    "lifecycle_stage": {
+      "type": "string",
+      "enum": [
+        "startup",
+        "growth",
+        "enterprise",
+        "decline",
+        "transformed",
+        "failed"
+      ],
+      "default": "startup"
+    },
+    "cash": {
+      "type": "number",
+      "default": 0
+    },
+    "debt": {
+      "type": "number",
+      "default": 0
+    },
+    "revenue": {
+      "type": "number",
+      "default": 0
+    },
+    "profit_margin": {
+      "type": "number",
+      "default": 0
+    },
+    "growth_rate": {
+      "type": "number",
+      "default": 10
+    },
+    "production_speed": {
+      "type": "number",
+      "default": 50
+    },
+    "quality_rating": {
+      "type": "number",
+      "default": 50
+    },
+    "efficiency": {
+      "type": "number",
+      "default": 50
+    },
+    "supply_chain_strength": {
+      "type": "number",
+      "default": 50
+    },
+    "risk_tolerance": {
+      "type": "number",
+      "default": 50
+    },
+    "innovation_ability": {
+      "type": "number",
+      "default": 50
+    },
+    "adaptability": {
+      "type": "number",
+      "default": 50
+    },
+    "market_share": {
+      "type": "number",
+      "default": 5
+    },
+    "tech_level": {
+      "type": "number",
+      "default": 40
+    },
+    "reputation": {
+      "type": "number",
+      "default": 60
+    },
+    "employees": {
+      "type": "number",
+      "default": 100
+    },
+    "strength": {
+      "type": "string"
+    },
+    "weakness": {
+      "type": "string"
+    },
+    "goal": {
+      "type": "string"
+    },
+    "rival_memory": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "products": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "last_evolved_tick": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "required": [
+    "name",
+    "industry"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {},
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
