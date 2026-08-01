@@ -22,6 +22,7 @@ import EmpireCommand from './pages/EmpireCommand';
 import LeadershipOffice from './pages/LeadershipOffice';
 import Elections from './pages/Elections';
 import UniversalEconomy from './pages/UniversalEconomy';
+import CivilizationIntel from './pages/CivilizationIntel';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -136,6 +137,11 @@ const AuthenticatedApp = () => {
       <Route path="/UniversalEconomy" element={
         <LayoutWrapper currentPageName="UniversalEconomy">
           <UniversalEconomy />
+        </LayoutWrapper>
+      } />
+      <Route path="/CivilizationIntel" element={
+        <LayoutWrapper currentPageName="CivilizationIntel">
+          <CivilizationIntel />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

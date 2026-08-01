@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { createPageUrl } from './utils';
 import { 
         Home, Map, Users, Building2, Car, Gavel,
-        Settings, Menu, X, Zap, Shield, Crown, BookOpen, DollarSign, User, Brain, Package, MessageCircle, Activity, TrendingUp, ChevronDown, Target, Cpu, Briefcase, Hammer, Compass, Clock, Calculator, Landmark, Vote, Globe
+        Settings, Menu, X, Zap, Shield, Crown, BookOpen, DollarSign, User, Brain, Package, MessageCircle, Activity, TrendingUp, ChevronDown, Target, Cpu, Briefcase, Hammer, Compass, Clock, Calculator, Landmark, Vote, Globe, Network
       } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import WantedHUD from './components/wanted/WantedHUD';
@@ -77,6 +77,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Mayor & President', page: 'LeadershipOffice', icon: Landmark },
     { name: 'Elections', page: 'Elections', icon: Vote },
     { name: 'Universal Economy', page: 'UniversalEconomy', icon: Globe },
+    { name: 'Civilization Intel', page: 'CivilizationIntel', icon: Network },
     { name: 'Careers', page: 'Employment', icon: Briefcase },
     { name: 'Career Paths', page: 'CareerPaths', icon: Compass },
     { name: 'Crafting', page: 'Crafting', icon: Hammer },

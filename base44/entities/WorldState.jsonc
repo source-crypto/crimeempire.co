@@ -1,0 +1,108 @@
+{
+  "name": "WorldState",
+  "type": "object",
+  "properties": {
+    "state_key": {
+      "type": "string",
+      "description": "Singleton key, e.g. 'global'",
+      "default": "global"
+    },
+    "era": {
+      "type": "string",
+      "enum": [
+        "early",
+        "industrial",
+        "digital",
+        "advanced",
+        "player_future"
+      ],
+      "default": "early"
+    },
+    "tech_progress": {
+      "type": "number",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "population": {
+      "type": "number",
+      "default": 50000
+    },
+    "economy_health": {
+      "type": "number",
+      "default": 60
+    },
+    "employment_rate": {
+      "type": "number",
+      "default": 65
+    },
+    "consumer_confidence": {
+      "type": "number",
+      "default": 55
+    },
+    "investment_activity": {
+      "type": "number",
+      "default": 50
+    },
+    "industry_health": {
+      "type": "number",
+      "default": 58
+    },
+    "market_sentiment": {
+      "type": "number",
+      "default": 52
+    },
+    "world_trust": {
+      "type": "number",
+      "default": 60
+    },
+    "stability": {
+      "type": "number",
+      "default": 62
+    },
+    "innovation_rate": {
+      "type": "number",
+      "default": 40
+    },
+    "tick_count": {
+      "type": "number",
+      "default": 0
+    },
+    "active_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "chain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "default": []
+    },
+    "last_tick_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "state_key"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {},
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

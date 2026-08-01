@@ -1,0 +1,58 @@
+{
+  "name": "WorldChronicle",
+  "type": "object",
+  "properties": {
+    "tick": {
+      "type": "number",
+      "description": "Simulation tick when this occurred"
+    },
+    "era": {
+      "type": "string",
+      "enum": [
+        "early",
+        "industrial",
+        "digital",
+        "advanced",
+        "player_future"
+      ]
+    },
+    "headline": {
+      "type": "string",
+      "description": "Chronicle headline"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "era",
+        "economic",
+        "social",
+        "technology",
+        "market"
+      ],
+      "default": "economic"
+    },
+    "impact": {
+      "type": "string",
+      "enum": [
+        "minor",
+        "significant",
+        "transformative"
+      ],
+      "default": "significant"
+    }
+  },
+  "required": [
+    "tick",
+    "headline"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
