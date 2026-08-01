@@ -1,0 +1,75 @@
+{
+  "name": "BankAccount",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner of this account"
+    },
+    "username": {
+      "type": "string"
+    },
+    "account_type": {
+      "type": "string",
+      "enum": [
+        "personal_savings",
+        "personal_checking",
+        "business",
+        "investment",
+        "loan"
+      ],
+      "default": "personal_savings"
+    },
+    "institution": {
+      "type": "string",
+      "default": "First National"
+    },
+    "balance": {
+      "type": "number",
+      "default": 0
+    },
+    "interest_rate_pct": {
+      "type": "number",
+      "default": 0
+    },
+    "loan_principal": {
+      "type": "number",
+      "default": 0
+    },
+    "loan_interest_pct": {
+      "type": "number",
+      "default": 0
+    },
+    "monthly_payment": {
+      "type": "number",
+      "default": 0
+    },
+    "opened_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "frozen",
+        "closed"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "player_id",
+    "account_type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

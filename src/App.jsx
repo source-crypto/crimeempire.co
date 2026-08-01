@@ -21,6 +21,7 @@ import Trends from './pages/Trends';
 import EmpireCommand from './pages/EmpireCommand';
 import LeadershipOffice from './pages/LeadershipOffice';
 import Elections from './pages/Elections';
+import UniversalEconomy from './pages/UniversalEconomy';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -130,6 +131,11 @@ const AuthenticatedApp = () => {
       <Route path="/Elections" element={
         <LayoutWrapper currentPageName="Elections">
           <Elections />
+        </LayoutWrapper>
+      } />
+      <Route path="/UniversalEconomy" element={
+        <LayoutWrapper currentPageName="UniversalEconomy">
+          <UniversalEconomy />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
