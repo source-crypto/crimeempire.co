@@ -1,0 +1,82 @@
+{
+  "name": "SimProduct",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "product",
+        "building",
+        "vehicle",
+        "technology"
+      ],
+      "default": "product"
+    },
+    "category": {
+      "type": "string"
+    },
+    "manufacturer": {
+      "type": "string",
+      "description": "Competitor company name or 'Player'"
+    },
+    "quality": {
+      "type": "number",
+      "default": 50
+    },
+    "cost": {
+      "type": "number",
+      "default": 0
+    },
+    "price": {
+      "type": "number",
+      "default": 0
+    },
+    "demand": {
+      "type": "number",
+      "default": 50
+    },
+    "brand_value": {
+      "type": "number",
+      "default": 50
+    },
+    "lifecycle_stage": {
+      "type": "string",
+      "enum": [
+        "concept",
+        "prototype",
+        "launch",
+        "growth",
+        "competition",
+        "decline",
+        "replacement"
+      ],
+      "default": "launch"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "created_tick": {
+      "type": "number",
+      "default": 1
+    }
+  },
+  "required": [
+    "name",
+    "item_type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {},
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

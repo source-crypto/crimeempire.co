@@ -1,153 +1,168 @@
-// Competitor Intelligence Engine — procedural rival generation, DNA, evolution & memory.
-import { eraForTech } from '@/lib/civilizationEngine';
+// Dynamic Competitor Generation Engine — procedural rivals, DNA, strategies & evolution.
 
-const PREFIXES = ['Nova', 'Apex', 'Vertex', 'Helix', 'Quantum', 'Stratos', 'Pinnacle', 'Aether', 'Orion', 'Synapse', 'Titan', 'Lumen', 'Vanguard', 'Catalyst', 'Nimbus', 'Forge', 'Zenith', 'Pulse', 'Echo', 'Spectra'];
-const SUFFIXES = ['Dynamics', 'Systems', 'Industries', 'Labs', 'Works', 'Technologies', 'Robotics', 'Motors', 'Networks', 'Solutions', 'Group', 'Holdings', 'Innovations', 'Forge', 'Collective', 'Ventures'];
-export const INDUSTRIES = ['Advanced Manufacturing', 'Automation', 'Logistics', 'Energy', 'Robotics', 'Software', 'Transportation', 'Biotechnology', 'Retail', 'Finance', 'Construction', 'Entertainment', 'Renewable Systems', 'Smart Infrastructure', 'Virtual Entertainment', 'Space Technology'];
-export const CEO_STYLES = ['aggressive_innovator', 'conservative', 'expansionist', 'specialist', 'cooperative'];
-export const STRATEGIES = ['expansion', 'innovation', 'price_competition', 'premium', 'partnership'];
+const NAME_PREFIX = ['Nova', 'Apex', 'Helix', 'Vertex', 'Quantum', 'Orion', 'Pulse', 'Aether', 'Titan', 'Cortex', 'Vanta', 'Stellar', 'Forge', 'Nexus', 'Zenith', 'Stratos', 'Pyra', 'Obsidian'];
+const NAME_SUFFIX = ['Dynamics', 'Systems', 'Industries', 'Labs', 'Robotics', 'Technologies', 'Holdings', 'Motors', 'Energy', 'Works', 'Networks', 'Group', 'Foundry', 'Analytics'];
+const INDUSTRIES = ['Advanced Manufacturing', 'Automation', 'Logistics', 'Energy', 'Technology', 'Robotics', 'Biotechnology', 'Renewable Systems', 'Virtual Entertainment', 'Smart Infrastructure', 'Transportation', 'Retail', 'Finance', 'Agriculture'];
+const CEO_STYLES = ['Aggressive Innovator', 'Conservative Strategist', 'Expansionist', 'Specialist', 'Cooperative Builder'];
+const STRENGTHS = ['Technology', 'Innovation', 'Cost Efficiency', 'Brand Loyalty', 'Supply Chain', 'R&D', 'Quality', 'Speed'];
+const WEAKNESSES = ['High Costs', 'Limited Capital', 'Slow Adaptation', 'Narrow Market', 'Aging Tech', 'Overextended', 'Weak Brand', 'Supply Dependency'];
+const GOALS = ['Become Industry Leader', 'Capture Niche Market', 'Expand Internationally', 'Disrupt the Industry', 'Maximize Profitability', 'Dominate Region'];
+const HQ_CITIES = ['Neon District', 'Iron Heights', 'Solar Bay', 'Vertex City', 'Harbor Mile', 'Aurora Plains', 'Foundry Row', 'Meridian Core'];
+const FIRST_NAMES = ['Kael', 'Vera', 'Dax', 'Lyra', 'Orin', 'Sable', 'Reno', 'Iris', 'Cade', 'Mira', 'Jaxon', 'Nova', 'Thane', 'Wren'];
+const LAST_NAMES = ['Voss', 'Kane', 'Mercer', 'Drake', 'Falke', 'Reyes', 'Cross', 'Sterling', 'Vance', 'Quinn', 'Hale', 'Blackwood'];
+const NEGOTIATION = ['Aggressive', 'Collaborative', 'Calculated', 'Pragmatic'];
 
-const CEO_PROFILE = {
-  aggressive_innovator: { innovation: 15, risk: 10, growth: 5 },
-  conservative: { efficiency: 10, risk: -10, profit: 5 },
-  expansionist: { growth: 10, employees: 500 },
-  specialist: { quality: 15, market_share: -3 },
-  cooperative: { reputation: 10, adaptability: 5 },
+const FEATURES = ['AI-powered', 'Low-energy', 'High-durability', 'Modular', 'Wireless', 'Self-repairing', 'Encrypted', 'Auto-scaling', 'Biometric', 'Solar-charged'];
+const CATEGORIES = {
+  product: ['Consumer Electronics', 'Smart Home', 'Wearable', 'Appliance'],
+  building: ['Office Tower', 'Residential Complex', 'Factory', 'Research Facility'],
+  vehicle: ['Electric Sedan', 'Cargo Drone', 'Autonomous Van', 'Hyperloop Pod'],
+  technology: ['AI Engine', 'Energy Cell', 'Data Protocol', 'Manufacturing Process'],
 };
 
-const STRATEGY_PROFILE = {
-  expansion: { strength: 'Rapid scaling', weakness: 'Overextension risk', goal: 'Dominate market share' },
-  innovation: { strength: 'Cutting-edge technology', weakness: 'High R&D costs', goal: 'Lead through invention' },
-  price_competition: { strength: 'Lowest prices', weakness: 'Thin margins', goal: 'Undercut all rivals' },
-  premium: { strength: 'Superior quality', weakness: 'Limited customer base', goal: 'Define the luxury standard' },
-  partnership: { strength: 'Strong alliances', weakness: 'Partner dependency', goal: 'Build an industry coalition' },
-};
-
-const RIVAL_MEMORIES = [
-  '{name} lost market share to your enterprise last cycle.',
-  '{name} invested heavily in research to challenge you again.',
-  'A past price war with your company shaped {name}\'s cautious strategy.',
-  '{name} recalls your expansion into their home district.',
-  '{name} is studying your supply chain for weaknesses.',
-  '{name} rebuilt after a defeat in the transportation sector.',
-];
-
-const PRODUCT_ADJ = ['Quantum', 'Smart', 'Pro', 'Ultra', 'Neo', 'Hyper', 'Eco', 'Apex', 'Cyber', 'Nano', 'Prime', 'Volt'];
-const PRODUCT_NOUN = ['Drive', 'Core', 'Module', 'Engine', 'Suite', 'Platform', 'Device', 'System', 'Network', 'Hub', 'Matrix', 'Cell'];
-
-const clamp = (n, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, n));
-const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
 
-export function generateProduct() {
-  return {
-    name: `${pick(PRODUCT_ADJ)} ${pick(PRODUCT_NOUN)}`,
-    quality: rnd(20, 95),
-    cost: rnd(10, 5000),
-    demand: rnd(20, 90),
-    brand_value: rnd(10, 80),
-  };
+function styleToStrategy(style) {
+  if (style === 'Aggressive Innovator') return Math.random() < 0.6 ? 'innovation' : 'expansion';
+  if (style === 'Conservative Strategist') return Math.random() < 0.5 ? 'premium' : 'price_competition';
+  if (style === 'Expansionist') return 'expansion';
+  if (style === 'Specialist') return 'premium';
+  return 'partnership';
 }
 
-export function generateCompetitor(worldState) {
-  const era = eraForTech(worldState?.tech_progress || 0).key;
-  const name = `${pick(PREFIXES)} ${pick(SUFFIXES)}`;
+export function generateCompetitorName() {
+  return `${pick(NAME_PREFIX)} ${pick(NAME_SUFFIX)}`;
+}
+
+function generateFounderName() {
+  return `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`;
+}
+
+export function generateCompetitor(tick) {
+  const name = generateCompetitorName();
+  const style = pick(CEO_STYLES);
   const industry = pick(INDUSTRIES);
-  const ceoStyle = pick(CEO_STYLES);
-  const strategy = pick(STRATEGIES);
-  const ceo = CEO_PROFILE[ceoStyle];
-  const prof = STRATEGY_PROFILE[strategy];
-  const techBase = worldState?.tech_progress || 10;
-  const scale = era === 'advanced' || era === 'player_future' ? 3 : era === 'digital' ? 2 : 1;
-
+  const innovation = randInt(30, 90);
   return {
-    name,
+    company_name: name,
     industry,
-    founded_tick: (worldState?.tick_count || 0) + 1,
-    hq_district: `District ${rnd(1, 12)}`,
-    ceo_style: ceoStyle,
-    strategy,
+    founder_name: generateFounderName(),
+    ceo_style: style,
+    headquarters: pick(HQ_CITIES),
+    capital: randInt(50000, 800000),
+    market_share: randInt(3, 18),
+    tech_level: randInt(30, 80),
+    strategy: styleToStrategy(style),
+    strength: pick(STRENGTHS),
+    weakness: pick(WEAKNESSES),
+    goal: pick(GOALS),
+    cash_reserves: randInt(50000, 500000),
+    debt_level: randInt(0, 200000),
+    profit_margin: randInt(5, 30),
+    growth_rate: randInt(5, 40),
+    production_speed: randInt(40, 90),
+    quality_rating: randInt(40, 90),
+    efficiency: randInt(40, 90),
+    supply_chain_strength: randInt(40, 90),
+    risk_tolerance: randInt(30, 90),
+    innovation_ability: innovation,
+    adaptability: randInt(40, 90),
+    negotiation_style: pick(NEGOTIATION),
     lifecycle_stage: 'startup',
-    cash: rnd(1, 20) * 1000000 * scale,
-    debt: rnd(0, 8) * 1000000 * scale,
-    revenue: rnd(5, 50) * 1000000 * scale,
-    profit_margin: rnd(-5, 30) + (ceo.profit || 0),
-    growth_rate: clamp(rnd(5, 40) + (ceo.growth || 0)),
-    production_speed: rnd(30, 90),
-    quality_rating: clamp(rnd(30, 90) + (ceo.quality || 0)),
-    efficiency: clamp(rnd(30, 90) + (ceo.efficiency || 0)),
-    supply_chain_strength: rnd(30, 90),
-    risk_tolerance: clamp(rnd(20, 90) + (ceo.risk || 0)),
-    innovation_ability: clamp(rnd(20, 90) + (ceo.innovation || 0)),
-    adaptability: clamp(rnd(30, 90) + (ceo.adaptability || 0)),
-    market_share: clamp(rnd(1, 15) + (ceo.market_share || 0), 0.5, 30),
-    tech_level: clamp(techBase + rnd(-10, 20)),
-    reputation: clamp(rnd(40, 80) + (ceo.reputation || 0)),
-    employees: rnd(50, 2000) * scale + (ceo.employees || 0),
-    strength: prof.strength,
-    weakness: prof.weakness,
-    goal: prof.goal,
-    rival_memory: [],
-    products: Array.from({ length: rnd(1, 3) }, () => generateProduct().name),
-    active: true,
-    last_evolved_tick: worldState?.tick_count || 0,
+    reputation: randInt(40, 70),
+    founded_tick: tick,
+    status: 'active',
+    memory: [{ tick, note: `${name} founded in the ${industry} sector under ${style} leadership.` }],
+    rivalry_score: randInt(10, 40),
   };
 }
 
-// Advance every active competitor one tick: growth, market shifts, lifecycle
-// transitions, occasional failures, transformations — and procedural births.
-export function evolveCompetitors(competitors, worldState) {
-  const tick = (worldState?.tick_count || 0) + 1;
-  const out = { evolved: [], births: [], chronicle: [] };
-  const active = competitors.filter((c) => c.active !== false && c.lifecycle_stage !== 'failed');
+function generateProductName(type) {
+  const adj = pick(NAME_PREFIX);
+  if (type === 'product') return `${adj} ${pick(['Hub', 'Sleeve', 'Core', 'Deck', 'Link'])}`;
+  if (type === 'building') return `${adj} ${pick(['Tower', 'Complex', 'Plaza', 'Campus'])}`;
+  if (type === 'vehicle') return `${adj} ${pick(['S1', 'VX', 'GT', 'Zero'])}`;
+  return `${adj} ${pick(['Engine', 'Protocol', 'Matrix', 'Lattice'])}`;
+}
 
-  for (const c of active) {
-    const next = { ...c };
-    next.last_evolved_tick = tick;
+export function generateProduct(manufacturer, tick) {
+  const itemType = pick(['product', 'building', 'vehicle', 'technology']);
+  const quality = randInt(30, 95);
+  const cost = randInt(100, 5000);
+  const price = Math.round(cost * (1 + randInt(10, 60) / 100));
+  return {
+    name: generateProductName(itemType),
+    item_type: itemType,
+    category: pick(CATEGORIES[itemType]),
+    manufacturer,
+    quality,
+    cost,
+    price,
+    demand: randInt(20, 90),
+    brand_value: randInt(20, 80),
+    lifecycle_stage: 'launch',
+    features: [pick(FEATURES), pick(FEATURES)],
+    created_tick: tick,
+  };
+}
 
-    const delta = (Math.random() * 2 - 1) * 5 + (c.growth_rate || 10) * 0.2;
-    next.market_share = clamp((c.market_share || 5) + delta * 0.3, 0.1, 60);
-    next.revenue = Math.max(0, Math.round((c.revenue || 1000000) * (1 + (c.growth_rate || 10) / 100)));
-    next.cash = Math.round((c.cash || 0) + next.revenue * ((c.profit_margin || 10) / 100) - (c.employees || 100) * 5000);
-    next.growth_rate = clamp((c.growth_rate || 10) + (Math.random() * 6 - 3) + (c.innovation_ability > 60 ? 2 : 0), -10, 60);
-    next.reputation = clamp((c.reputation || 60) + (Math.random() * 4 - 2) + (c.strategy === 'premium' ? 1 : 0));
-    next.tech_level = clamp((c.tech_level || 40) + (c.strategy === 'innovation' ? 3 : 1) + (c.innovation_ability > 60 ? 1 : 0));
+// Advance all active competitors one tick: market share shifts, capital evolves,
+// life-cycles progress, some fail / transform / become leaders.
+export function evolveCompetitors(competitors, tick) {
+  const events = [];
+  const updated = competitors.filter((c) => c.status === 'active').map((c) => {
+    const u = { ...c, memory: [...(c.memory || [])] };
+    let msDelta = 0;
+    if (u.strategy === 'expansion') msDelta = 2;
+    else if (u.strategy === 'innovation') msDelta = u.innovation_ability > 60 ? 3 : 1;
+    else if (u.strategy === 'price_competition') { msDelta = 1; u.profit_margin = Math.max(2, (u.profit_margin || 10) - 2); }
+    else if (u.strategy === 'premium') msDelta = u.quality_rating > 70 ? 1.5 : 0;
+    else if (u.strategy === 'partnership') msDelta = 1;
+    if (u.innovation_ability < 35) msDelta -= 2;
+    u.market_share = Math.max(0, Math.min(100, (u.market_share || 0) + msDelta + (Math.random() - 0.5)));
 
-    const stage = c.lifecycle_stage;
-    if (stage === 'startup' && next.market_share > 8 && Math.random() < 0.4) next.lifecycle_stage = 'growth';
-    else if (stage === 'growth' && next.market_share > 20 && Math.random() < 0.3) next.lifecycle_stage = 'enterprise';
-    else if (stage === 'enterprise' && next.growth_rate < 0 && Math.random() < 0.3) next.lifecycle_stage = 'decline';
-    else if (stage === 'decline' && next.cash < 0 && Math.random() < 0.5) {
-      next.lifecycle_stage = 'failed'; next.active = false;
-      out.chronicle.push({ headline: `${next.name} collapsed after sustained losses`, type: 'economic', impact: 'significant' });
-    } else if (stage === 'decline' && Math.random() < 0.3) {
-      next.lifecycle_stage = 'transformed';
-      out.chronicle.push({ headline: `${next.name} reinvented itself through transformation`, type: 'technology', impact: 'transformative' });
+    const revenue = ((u.profit_margin || 10) / 100) * (u.market_share || 0) * 10000;
+    u.capital = Math.round((u.capital || 0) + revenue - randInt(2000, 8000));
+    u.cash_reserves = Math.round((u.cash_reserves || 0) + revenue * 0.5);
+
+    const addNote = (note) => { u.memory.push({ tick, note }); u.memory = u.memory.slice(-6); };
+
+    if (u.lifecycle_stage === 'startup' && u.market_share > 10) { u.lifecycle_stage = 'growth'; addNote(`${u.company_name} entered the growth phase.`); }
+    else if (u.lifecycle_stage === 'growth' && u.market_share > 30) { u.lifecycle_stage = 'enterprise'; addNote(`${u.company_name} reached enterprise scale.`); }
+    else if (u.lifecycle_stage === 'enterprise' && u.innovation_ability < 30) { u.lifecycle_stage = 'decline'; addNote(`${u.company_name} entered decline.`); }
+    else if (u.lifecycle_stage === 'decline' && Math.random() < 0.4) {
+      u.lifecycle_stage = 'transformation';
+      u.innovation_ability = Math.min(95, (u.innovation_ability || 30) + 20);
+      addNote(`${u.company_name} reinvented itself through transformation.`);
+      events.push({ type: 'transform', company: u.company_name });
     }
 
-    if (Math.random() < 0.25) {
-      const mem = pick(RIVAL_MEMORIES).replace(/{name}/g, next.name);
-      next.rival_memory = [...(c.rival_memory || []), mem].slice(-5);
+    if (u.capital < 1000) {
+      u.status = 'failed'; u.lifecycle_stage = 'failed';
+      addNote(`${u.company_name} collapsed due to insolvency.`);
+      events.push({ type: 'failure', company: u.company_name });
+    } else if (u.market_share > 50) {
+      u.status = 'leader';
+      addNote(`${u.company_name} became an industry leader.`);
+      events.push({ type: 'leader', company: u.company_name });
     }
-    out.evolved.push(next);
-  }
-
-  const birthChance = ((worldState?.investment_activity || 50) - 40) / 100;
-  if (Math.random() < Math.max(0.05, birthChance)) {
-    const newbie = generateCompetitor(worldState);
-    out.births.push(newbie);
-    out.chronicle.push({ headline: `${newbie.name} entered the ${newbie.industry} market`, type: 'economic', impact: 'significant' });
-  }
-  return out;
+    u.rivalry_score = Math.min(100, (u.rivalry_score || 10) + randInt(0, 3));
+    return u;
+  });
+  return { updated, events };
 }
 
 export const MARKET_REACTION = ['New Competitor Appears', 'Prices Change', 'Consumers React', 'Companies Adapt', 'Investment Shifts', 'New Opportunities Created'];
 
-export const STAGE_META = {
-  startup: { label: 'Startup', color: 'text-amber-300', bar: 'bg-amber-500' },
-  growth: { label: 'Growth', color: 'text-emerald-300', bar: 'bg-emerald-500' },
-  enterprise: { label: 'Enterprise', color: 'text-cyan-300', bar: 'bg-cyan-500' },
-  decline: { label: 'Decline', color: 'text-orange-300', bar: 'bg-orange-500' },
-  transformed: { label: 'Transformed', color: 'text-purple-300', bar: 'bg-purple-500' },
-  failed: { label: 'Failed', color: 'text-gray-500', bar: 'bg-gray-600' },
+export const STRATEGY_LABEL = {
+  expansion: 'Expansion',
+  innovation: 'Innovation',
+  price_competition: 'Price Competition',
+  premium: 'Premium',
+  partnership: 'Partnership',
+};
+
+export const STAGE_LABEL = {
+  startup: 'Startup', growth: 'Growth', enterprise: 'Enterprise', decline: 'Decline', transformation: 'Transformation', failed: 'Failed',
 };

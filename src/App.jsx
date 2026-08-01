@@ -23,6 +23,7 @@ import LeadershipOffice from './pages/LeadershipOffice';
 import Elections from './pages/Elections';
 import UniversalEconomy from './pages/UniversalEconomy';
 import CivilizationIntel from './pages/CivilizationIntel';
+import CompetitorEngine from './pages/CompetitorEngine';
 import CompetitorIntel from './pages/CompetitorIntel';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -143,6 +144,11 @@ const AuthenticatedApp = () => {
       <Route path="/CivilizationIntel" element={
         <LayoutWrapper currentPageName="CivilizationIntel">
           <CivilizationIntel />
+        </LayoutWrapper>
+      } />
+      <Route path="/CompetitorEngine" element={
+        <LayoutWrapper currentPageName="CompetitorEngine">
+          <CompetitorEngine />
         </LayoutWrapper>
       } />
       <Route path="/CompetitorIntel" element={

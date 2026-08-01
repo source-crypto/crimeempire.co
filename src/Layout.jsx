@@ -78,6 +78,7 @@ export default function Layout({ children, currentPageName }) {
     { name: 'Elections', page: 'Elections', icon: Vote },
     { name: 'Universal Economy', page: 'UniversalEconomy', icon: Globe },
     { name: 'Civilization Intel', page: 'CivilizationIntel', icon: Network },
+    { name: 'Competitor Engine', page: 'CompetitorEngine', icon: Swords },
     { name: 'Competitor Intel', page: 'CompetitorIntel', icon: Swords },
     { name: 'Careers', page: 'Employment', icon: Briefcase },
     { name: 'Career Paths', page: 'CareerPaths', icon: Compass },

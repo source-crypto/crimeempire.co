@@ -1,69 +1,73 @@
 import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { STAGE_META } from '@/lib/competitorEngine';
+import { Badge } from '@/components/ui/badge';
+import { STRATEGY_LABEL, STAGE_LABEL } from '@/lib/competitorEngine';
+import { Coins, TrendingUp, Brain, Factory } from 'lucide-react';
 
-function DnaBar({ label, value, tone }) {
-  const v = Math.round(value || 0);
-  return (
-    <div>
-      <div className="flex justify-between text-[10px] text-gray-400 mb-0.5"><span>{label}</span><span className={tone}>{v}</span></div>
-      <div className="h-1.5 bg-slate-900 rounded-full overflow-hidden"><div className={`h-full ${tone.replace('text-', 'bg-')} rounded-full`} style={{ width: `${Math.min(100, v)}%` }} /></div>
-    </div>
-  );
-}
+const DNA = [
+  { key: 'innovation_ability', label: 'Innovation', bar: 'bg-purple-500' },
+  { key: 'efficiency', label: 'Efficiency', bar: 'bg-cyan-500' },
+  { key: 'quality_rating', label: 'Quality', bar: 'bg-emerald-500' },
+  { key: 'production_speed', label: 'Production', bar: 'bg-amber-500' },
+  { key: 'risk_tolerance', label: 'Risk Tolerance', bar: 'bg-red-500' },
+  { key: 'adaptability', label: 'Adaptability', bar: 'bg-indigo-500' },
+];
 
-const STRATEGY_LABEL = {
-  expansion: 'Expansion', innovation: 'Innovation', price_competition: 'Price War', premium: 'Premium', partnership: 'Partnership',
-};
-const CEO_LABEL = {
-  aggressive_innovator: 'Aggressive Innovator', conservative: 'Conservative', expansionist: 'Expansionist', specialist: 'Specialist', cooperative: 'Cooperative',
+const STATUS_TONE = {
+  active: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+  leader: 'bg-purple-500/10 border-purple-500/30 text-purple-300',
+  merged: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
+  failed: 'bg-red-500/10 border-red-500/30 text-red-300',
 };
 
 export default function CompetitorCard({ competitor }) {
   const c = competitor;
-  const stage = STAGE_META[c.lifecycle_stage] || STAGE_META.startup;
+  const lastNote = c.memory?.[c.memory.length - 1]?.note;
   return (
     <Card className="glass-panel border-purple-500/20">
       <CardContent className="p-4 space-y-3">
         <div className="flex items-start justify-between">
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-white truncate">{c.name}</p>
-            <p className="text-xs text-gray-400">{c.industry} · {c.hq_district}</p>
+          <div>
+            <h4 className="text-sm font-bold text-white">{c.company_name}</h4>
+            <p className="text-xs text-gray-500">{c.industry} · {c.headquarters}</p>
           </div>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full border border-purple-500/20 bg-slate-800/50 ${stage.color}`}>{stage.label}</span>
+          <span className={`text-[10px] px-2 py-0.5 rounded-full border uppercase ${STATUS_TONE[c.status] || STATUS_TONE.active}`}>{c.status}</span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5 text-[10px]">
-          <span className="px-2 py-0.5 rounded-full bg-purple-500/10 border border-purple-500/30 text-purple-300">{STRATEGY_LABEL[c.strategy]}</span>
-          <span className="px-2 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300">{CEO_LABEL[c.ceo_style]}</span>
-          <span className="px-2 py-0.5 rounded-full bg-slate-700/40 text-gray-400">{(c.employees || 0).toLocaleString()} emp</span>
+        <div className="flex flex-wrap gap-1.5">
+          <Badge variant="outline" className="text-[10px] border-purple-500/30 text-purple-300">{STRATEGY_LABEL[c.strategy]}</Badge>
+          <Badge variant="outline" className="text-[10px] border-cyan-500/30 text-cyan-300">{STAGE_LABEL[c.lifecycle_stage]}</Badge>
+          <Badge variant="outline" className="text-[10px] border-amber-500/30 text-amber-300">{c.ceo_style}</Badge>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-          <DnaBar label="Market Share" value={c.market_share} tone="text-cyan-400" />
-          <DnaBar label="Growth Rate" value={c.growth_rate} tone="text-emerald-400" />
-          <DnaBar label="Innovation" value={c.innovation_ability} tone="text-purple-400" />
-          <DnaBar label="Quality" value={c.quality_rating} tone="text-amber-400" />
-          <DnaBar label="Efficiency" value={c.efficiency} tone="text-emerald-400" />
-          <DnaBar label="Tech Level" value={c.tech_level} tone="text-cyan-400" />
+        <div className="grid grid-cols-3 gap-2 text-xs">
+          <div className="flex items-center gap-1 text-gray-300"><Coins className="w-3 h-3 text-cyan-400" />{(c.capital || 0).toLocaleString()}</div>
+          <div className="flex items-center gap-1 text-gray-300"><TrendingUp className="w-3 h-3 text-emerald-400" />{Math.round(c.market_share || 0)}%</div>
+          <div className="flex items-center gap-1 text-gray-300"><Factory className="w-3 h-3 text-amber-400" />L{c.tech_level || 0}</div>
         </div>
 
-        <div className="flex justify-between text-[10px] text-gray-500 border-t border-purple-500/10 pt-2">
-          <span>Revenue <span className="text-gray-300">${((c.revenue || 0) / 1000000).toFixed(1)}M</span></span>
-          <span>Cash <span className="text-gray-300">${((c.cash || 0) / 1000000).toFixed(1)}M</span></span>
-          <span>Reputation <span className="text-gray-300">{Math.round(c.reputation || 0)}</span></span>
+        <div className="space-y-1">
+          {DNA.map((d) => {
+            const v = Math.round(c[d.key] || 0);
+            return (
+              <div key={d.key} className="flex items-center gap-2">
+                <span className="text-[10px] text-gray-500 w-20 flex-shrink-0">{d.label}</span>
+                <div className="flex-1 h-1.5 bg-slate-900 rounded-full overflow-hidden"><div className={`h-full ${d.bar} rounded-full`} style={{ width: `${v}%` }} /></div>
+                <span className="text-[10px] text-gray-400 w-6 text-right">{v}</span>
+              </div>
+            );
+          })}
         </div>
 
-        <div className="text-[10px] space-y-0.5">
-          <p className="text-emerald-400">Strength: <span className="text-gray-400">{c.strength}</span></p>
-          <p className="text-red-400">Weakness: <span className="text-gray-400">{c.weakness}</span></p>
-          <p className="text-purple-300">Goal: <span className="text-gray-400">{c.goal}</span></p>
+        <div className="flex gap-2 text-[10px]">
+          <span className="text-emerald-400">Strength: {c.strength}</span>
+          <span className="text-red-400">Weakness: {c.weakness}</span>
         </div>
 
-        {c.rival_memory && c.rival_memory.length > 0 && (
-          <div className="border-t border-purple-500/10 pt-2">
-            <p className="text-[10px] text-gray-500 uppercase mb-1">Rival Memory</p>
-            <p className="text-[10px] text-amber-300/80 italic">"{c.rival_memory[c.rival_memory.length - 1]}"</p>
+        {lastNote && (
+          <div className="flex items-start gap-1.5 rounded-lg bg-slate-800/40 border border-purple-500/10 px-2 py-1.5">
+            <Brain className="w-3 h-3 text-purple-400 mt-0.5 flex-shrink-0" />
+            <p className="text-[10px] text-gray-400 italic">{lastNote}</p>
           </div>
         )}
       </CardContent>
