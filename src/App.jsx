@@ -24,6 +24,7 @@ import Elections from './pages/Elections';
 import UniversalEconomy from './pages/UniversalEconomy';
 import CivilizationIntel from './pages/CivilizationIntel';
 import CompetitorEngine from './pages/CompetitorEngine';
+import CommandCenter from './pages/CommandCenter';
 import CompetitorIntel from './pages/CompetitorIntel';
 
 const { Pages, Layout, mainPage } = pagesConfig;
@@ -149,6 +150,11 @@ const AuthenticatedApp = () => {
       <Route path="/CompetitorEngine" element={
         <LayoutWrapper currentPageName="CompetitorEngine">
           <CompetitorEngine />
+        </LayoutWrapper>
+      } />
+      <Route path="/CommandCenter" element={
+        <LayoutWrapper currentPageName="CommandCenter">
+          <CommandCenter />
         </LayoutWrapper>
       } />
       <Route path="/CompetitorIntel" element={
