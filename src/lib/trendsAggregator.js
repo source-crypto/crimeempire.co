@@ -1,7 +1,9 @@
 // Aggregates transaction and employment data into time-series trend points
 
 const CRIMINAL_TYPES = ['heist_payout', 'crew_payment'];
-const WEALTH_TYPES = ['enterprise_revenue', 'territory_income', 'sale'];
+const WEALTH_TYPES = ['enterprise_revenue', 'territory_income', 'sale', 'automated_income', 'trade', 'transfer'];
+const CRIMINAL_KEYWORDS = ['heist', 'crew payment', 'laundering', 'smuggling', 'contract hit', 'black market', 'contraband'];
+const WEALTH_KEYWORDS = ['income', 'revenue', 'enterprise', 'territory'];
 
 function dayKey(dateStr) {
   const d = new Date(dateStr);
@@ -13,6 +15,18 @@ function formatDay(key) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
+function isCriminal(tx) {
+  if (CRIMINAL_TYPES.includes(tx.transaction_type)) return true;
+  const d = (tx.description || '').toLowerCase();
+  return CRIMINAL_KEYWORDS.some((k) => d.includes(k));
+}
+
+function isWealth(tx) {
+  if (WEALTH_TYPES.includes(tx.transaction_type)) return true;
+  const d = (tx.description || '').toLowerCase();
+  return WEALTH_KEYWORDS.some((k) => d.includes(k));
+}
+
 export function aggregatePayoutTrends(transactions) {
   const buckets = {};
   transactions.forEach((tx) => {
@@ -20,9 +34,9 @@ export function aggregatePayoutTrends(transactions) {
     const key = dayKey(tx.created_date);
     if (!buckets[key]) buckets[key] = { date: key, criminal: 0, wealth: 0 };
     const amount = tx.amount || 0;
-    if (CRIMINAL_TYPES.includes(tx.transaction_type)) {
+    if (isCriminal(tx)) {
       buckets[key].criminal += amount;
-    } else if (WEALTH_TYPES.includes(tx.transaction_type)) {
+    } else if (isWealth(tx)) {
       buckets[key].wealth += amount;
     }
   });
