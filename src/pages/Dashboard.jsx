@@ -9,6 +9,7 @@ import ActiveHeists from '../components/dashboard/ActiveHeists';
 import QuickActions from '../components/dashboard/QuickActions';
 import SystemStatus from '../components/dashboard/SystemStatus';
 import ActiveInvestigations from '../components/dashboard/ActiveInvestigations';
+import EmpireNetWorthTracker from '../components/economy/EmpireNetWorthTracker';
 
 // Lazy load heavy components
 const TransparentWallet = lazy(() => import('../components/economy/TransparentWallet'));
@@ -196,6 +197,8 @@ export default function Dashboard() {
           <Progress value={levelProgress} className="h-2" />
         </div>
       </div>
+
+      <EmpireNetWorthTracker playerData={playerData} />
 
       {/* Transparent Finance Section */}
       <LazyLoadWrapper fallbackText="Loading wallet...">

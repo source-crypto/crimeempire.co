@@ -8,6 +8,7 @@ import DistrictDetailPanel from '@/components/citycommand/DistrictDetailPanel';
 import CrimeHeatLegend from '@/components/citycommand/CrimeHeatLegend';
 import ActiveEventsFeed from '@/components/citycommand/ActiveEventsFeed';
 import CitySummaryCards from '@/components/citycommand/CitySummaryCards';
+import CompetitorIntelPanel from '@/components/citycommand/CompetitorIntelPanel';
 import WorldStatePanel from '@/components/missions/WorldStatePanel';
 import { computeWorldState } from '@/lib/worldEventDirector';
 import { Loader2, Map as MapIcon, Shield, Building2, AlertTriangle, Layers } from 'lucide-react';
@@ -116,6 +117,7 @@ export default function CityCommand() {
             />
           )}
           <ActiveEventsFeed events={worldEvents} />
+          <CompetitorIntelPanel />
           <Card className="glass-panel border-cyan-500/20">
             <CardContent className="p-4">
               <h3 className="text-sm font-semibold text-gray-300 mb-2 uppercase tracking-wide">Command Notes</h3>
