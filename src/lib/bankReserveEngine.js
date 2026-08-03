@@ -82,3 +82,27 @@ export async function distributeDividends(reserve) {
   }
   return distributed;
 }
+
+// Anonymous black market transfer — moves crypto between players with a masked sender identity.
+export async function anonymousTransfer({ sender, recipientUsername, amount }) {
+  if (amount <= 0) throw new Error('Amount must be greater than zero');
+  const recipients = await base44.entities.Player.filter({ username: recipientUsername });
+  if (!recipients[0]) throw new Error('Recipient not found');
+  const recipient = recipients[0];
+  if (recipient.id === sender.id) throw new Error('Cannot transfer to yourself');
+  const newBalance = (sender.crypto_balance || 0) - amount;
+  if (newBalance < 0) throw new Error('Insufficient crypto balance');
+  await base44.entities.Player.update(sender.id, { crypto_balance: newBalance });
+  await base44.entities.Player.update(recipient.id, { crypto_balance: (recipient.crypto_balance || 0) + amount });
+  await base44.entities.TransactionLog.create({
+    transaction_type: 'transfer',
+    player_id: sender.id,
+    player_username: 'Anonymous Source',
+    counterparty_id: recipient.id,
+    counterparty_name: recipient.username,
+    amount,
+    description: 'Anonymous black market transfer',
+    status: 'completed',
+  });
+  return newBalance;
+}

@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Banknote, Loader2 } from 'lucide-react';
 import { createBank, buyShares } from '@/lib/bankReserveEngine';
+import AnonymousTransferPanel from '@/components/blackmarket/AnonymousTransferPanel';
 import { toast } from 'sonner';
 
 export default function BlackMarketBanking() {
@@ -58,6 +59,8 @@ export default function BlackMarketBanking() {
         </h1>
         <p className="text-gray-400 mt-1">Underground currency reserves generated from black market activity — invest in bank shares to earn dividends</p>
       </div>
+
+      <AnonymousTransferPanel player={player} />
 
       <Card className="glass-panel border-purple-500/20"><CardContent className="p-4">
         <h3 className="text-sm font-semibold text-gray-300 uppercase mb-2">Charter a New Bank</h3>
