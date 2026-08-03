@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Landmark, TrendingUp, PiggyBank, Receipt, Building2 } from 'lucide-react';
+import TreasuryTrendsChart from '@/components/treasury/TreasuryTrendsChart';
 
 export default function TaxDashboard() {
   const { data: treasury } = useQuery({
@@ -57,6 +58,8 @@ export default function TaxDashboard() {
           <p className="text-2xl font-bold text-cyan-300">{fmt(budgetBalance)}</p>
         </CardContent></Card>
       </div>
+
+      <TreasuryTrendsChart />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="glass-panel border-purple-500/20"><CardContent className="p-4">
