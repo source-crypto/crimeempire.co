@@ -1,0 +1,75 @@
+{
+  "name": "BankReserve",
+  "type": "object",
+  "properties": {
+    "bank_name": {
+      "type": "string",
+      "description": "Display name of the underground bank"
+    },
+    "owner_id": {
+      "type": "string",
+      "description": "Player who chartered this bank"
+    },
+    "owner_name": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "default": "crypto",
+      "description": "Underlying currency the bank issues reserves against"
+    },
+    "total_deposits": {
+      "type": "number",
+      "default": 0,
+      "description": "Total currency deposited into the bank"
+    },
+    "total_reserves": {
+      "type": "number",
+      "default": 0,
+      "description": "Generated reserves available for distribution"
+    },
+    "total_shares": {
+      "type": "number",
+      "default": 1000,
+      "description": "Total shares issued by this bank"
+    },
+    "share_price": {
+      "type": "number",
+      "default": 100,
+      "description": "Current price per share"
+    },
+    "dividend_rate": {
+      "type": "number",
+      "default": 5,
+      "description": "Annual dividend percentage of reserves"
+    },
+    "performance_score": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Bank health and growth indicator"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "frozen",
+        "collapsed"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "bank_name",
+    "owner_id"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {},
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

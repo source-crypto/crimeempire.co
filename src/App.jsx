@@ -26,6 +26,8 @@ import CivilizationIntel from './pages/CivilizationIntel';
 import CompetitorEngine from './pages/CompetitorEngine';
 import CommandCenter from './pages/CommandCenter';
 import CompetitorIntel from './pages/CompetitorIntel';
+import TaxDashboard from './pages/TaxDashboard';
+import BlackMarketBanking from './pages/BlackMarketBanking';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -160,6 +162,16 @@ const AuthenticatedApp = () => {
       <Route path="/CompetitorIntel" element={
         <LayoutWrapper currentPageName="CompetitorIntel">
           <CompetitorIntel />
+        </LayoutWrapper>
+      } />
+      <Route path="/TaxDashboard" element={
+        <LayoutWrapper currentPageName="TaxDashboard">
+          <TaxDashboard />
+        </LayoutWrapper>
+      } />
+      <Route path="/BlackMarketBanking" element={
+        <LayoutWrapper currentPageName="BlackMarketBanking">
+          <BlackMarketBanking />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

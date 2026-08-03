@@ -1,0 +1,87 @@
+{
+  "name": "CityTreasury",
+  "type": "object",
+  "properties": {
+    "city_name": {
+      "type": "string",
+      "default": "Underworld City"
+    },
+    "balance": {
+      "type": "number",
+      "default": 0,
+      "description": "Current liquid treasury balance"
+    },
+    "total_collected": {
+      "type": "number",
+      "default": 0,
+      "description": "Lifetime tax revenue collected"
+    },
+    "total_spent": {
+      "type": "number",
+      "default": 0,
+      "description": "Lifetime treasury spending"
+    },
+    "reserve_fund": {
+      "type": "number",
+      "default": 0,
+      "description": "Emergency reserve allocation"
+    },
+    "current_tax_rate": {
+      "type": "number",
+      "default": 18,
+      "description": "Lawful payroll tax percentage"
+    },
+    "revenue_breakdown": {
+      "type": "object",
+      "properties": {
+        "payroll": {
+          "type": "number"
+        },
+        "property": {
+          "type": "number"
+        },
+        "business": {
+          "type": "number"
+        },
+        "sales": {
+          "type": "number"
+        },
+        "fines": {
+          "type": "number"
+        }
+      },
+      "default": {},
+      "description": "Revenue by tax category"
+    },
+    "spending_breakdown": {
+      "type": "object",
+      "properties": {
+        "infrastructure": {
+          "type": "number"
+        },
+        "utilities": {
+          "type": "number"
+        },
+        "transportation": {
+          "type": "number"
+        },
+        "emergency": {
+          "type": "number"
+        }
+      },
+      "default": {},
+      "description": "Spending by category"
+    }
+  },
+  "required": [
+    "city_name"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {},
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

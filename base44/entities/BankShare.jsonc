@@ -1,0 +1,59 @@
+{
+  "name": "BankShare",
+  "type": "object",
+  "properties": {
+    "reserve_id": {
+      "type": "string",
+      "description": "BankReserve this share belongs to"
+    },
+    "bank_name": {
+      "type": "string"
+    },
+    "investor_id": {
+      "type": "string",
+      "description": "Player who holds these shares"
+    },
+    "investor_name": {
+      "type": "string"
+    },
+    "shares": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of shares held"
+    },
+    "purchase_price": {
+      "type": "number",
+      "default": 0,
+      "description": "Price per share at purchase"
+    },
+    "total_invested": {
+      "type": "number",
+      "default": 0,
+      "description": "Total crypto invested"
+    },
+    "total_dividends_earned": {
+      "type": "number",
+      "default": 0,
+      "description": "Cumulative dividends paid out"
+    },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "reserve_id",
+    "investor_id",
+    "shares"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

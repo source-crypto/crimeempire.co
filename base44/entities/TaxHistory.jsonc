@@ -1,0 +1,73 @@
+{
+  "name": "TaxHistory",
+  "type": "object",
+  "properties": {
+    "tax_type": {
+      "type": "string",
+      "enum": [
+        "payroll",
+        "property",
+        "business",
+        "sales",
+        "service_fee",
+        "fine"
+      ],
+      "default": "payroll",
+      "description": "Category of tax collected"
+    },
+    "payer_id": {
+      "type": "string",
+      "description": "Player who paid the tax"
+    },
+    "payer_name": {
+      "type": "string"
+    },
+    "employer_id": {
+      "type": "string",
+      "description": "Employer if payroll tax"
+    },
+    "gross_amount": {
+      "type": "number",
+      "description": "Gross amount before tax"
+    },
+    "tax_rate": {
+      "type": "number",
+      "description": "Percentage applied (e.g. 18)"
+    },
+    "tax_amount": {
+      "type": "number",
+      "description": "Tax deducted"
+    },
+    "net_amount": {
+      "type": "number",
+      "description": "Amount received by payer after tax"
+    },
+    "treasury_id": {
+      "type": "string",
+      "description": "City treasury that received the tax"
+    },
+    "cycle": {
+      "type": "string",
+      "description": "Billing cycle, e.g. 2026-08"
+    },
+    "description": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "tax_type",
+    "payer_id",
+    "gross_amount",
+    "tax_amount"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

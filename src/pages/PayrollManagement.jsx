@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Loader2, Calculator, Building2 } from 'lucide-react';
 import PayrollDashboard from '@/components/payroll/PayrollDashboard';
 import { calculateEmployeeSalary, summarizePayroll } from '@/lib/salaryCalculator';
+import { getCityTreasury, processPayrollTax } from '@/lib/taxEngine';
 import { toast } from 'sonner';
 
 export default function PayrollManagement() {
@@ -68,6 +69,10 @@ export default function PayrollManagement() {
           buy_power: (playerData.buy_power || 0) + buyPowerAdd,
           crypto_balance: (playerData.crypto_balance || 0) + cryptoAdd,
         });
+      }
+      const treasury = await getCityTreasury();
+      for (const r of records.filter(r => r.calc.lawful)) {
+        await processPayrollTax({ employment: r.employment, calc: r.calc, playerId: r.employment.player_id, treasury });
       }
       await base44.entities.AuditEvent.create({
         event_id: `pay_${Date.now()}`,
