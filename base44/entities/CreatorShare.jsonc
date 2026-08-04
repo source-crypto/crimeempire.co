@@ -1,0 +1,56 @@
+{
+  "name": "CreatorShare",
+  "type": "object",
+  "properties": {
+    "creator_id": {
+      "type": "string",
+      "description": "Creator channel this share belongs to"
+    },
+    "channel_name": {
+      "type": "string"
+    },
+    "investor_id": {
+      "type": "string",
+      "description": "Player holding these shares"
+    },
+    "investor_name": {
+      "type": "string"
+    },
+    "shares": {
+      "type": "number",
+      "default": 0
+    },
+    "purchase_price": {
+      "type": "number",
+      "default": 0,
+      "description": "Price per share at purchase"
+    },
+    "total_invested": {
+      "type": "number",
+      "default": 0
+    },
+    "total_dividends_earned": {
+      "type": "number",
+      "default": 0
+    },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "creator_id",
+    "investor_id",
+    "shares"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

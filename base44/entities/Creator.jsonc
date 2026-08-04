@@ -1,0 +1,136 @@
+{
+  "name": "Creator",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner of this creator channel"
+    },
+    "username": {
+      "type": "string"
+    },
+    "channel_name": {
+      "type": "string",
+      "description": "Display name of the media channel"
+    },
+    "creator_type": {
+      "type": "string",
+      "enum": [
+        "streamer",
+        "broadcaster",
+        "educator",
+        "entertainer",
+        "business_influencer",
+        "news_network",
+        "sports_commentator",
+        "event_host"
+      ],
+      "default": "streamer"
+    },
+    "followers": {
+      "type": "number",
+      "default": 0
+    },
+    "active_viewers": {
+      "type": "number",
+      "default": 0
+    },
+    "watch_time": {
+      "type": "number",
+      "default": 0,
+      "description": "Total hours watched"
+    },
+    "subscribers": {
+      "type": "number",
+      "default": 0
+    },
+    "subscriber_growth": {
+      "type": "number",
+      "default": 0,
+      "description": "Percent growth"
+    },
+    "revenue_total": {
+      "type": "number",
+      "default": 0
+    },
+    "revenue_share_pct": {
+      "type": "number",
+      "default": 5,
+      "minimum": 0,
+      "maximum": 10,
+      "description": "Percent of revenue shared with investors (0-10)"
+    },
+    "market_value": {
+      "type": "number",
+      "default": 1000
+    },
+    "share_price": {
+      "type": "number",
+      "default": 100
+    },
+    "shares_outstanding": {
+      "type": "number",
+      "default": 1000
+    },
+    "public_float": {
+      "type": "number",
+      "default": 1000,
+      "description": "Shares available for purchase"
+    },
+    "trading_volume": {
+      "type": "number",
+      "default": 0
+    },
+    "investor_count": {
+      "type": "number",
+      "default": 0
+    },
+    "growth_index": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "investor_confidence": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "sponsorship_rating": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "community_reputation": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "player_id",
+    "channel_name",
+    "creator_type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

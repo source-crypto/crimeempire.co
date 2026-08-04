@@ -29,6 +29,8 @@ import CompetitorIntel from './pages/CompetitorIntel';
 import TaxDashboard from './pages/TaxDashboard';
 import BlackMarketBanking from './pages/BlackMarketBanking';
 import PlayerAutomationCenter from './pages/PlayerAutomationCenter';
+import CreatorStudio from './pages/CreatorStudio';
+import CreatorStockExchange from './pages/CreatorStockExchange';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -178,6 +180,16 @@ const AuthenticatedApp = () => {
       <Route path="/PlayerAutomationCenter" element={
         <LayoutWrapper currentPageName="PlayerAutomationCenter">
           <PlayerAutomationCenter />
+        </LayoutWrapper>
+      } />
+      <Route path="/CreatorStudio" element={
+        <LayoutWrapper currentPageName="CreatorStudio">
+          <CreatorStudio />
+        </LayoutWrapper>
+      } />
+      <Route path="/CreatorStockExchange" element={
+        <LayoutWrapper currentPageName="CreatorStockExchange">
+          <CreatorStockExchange />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
