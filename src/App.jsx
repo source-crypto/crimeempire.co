@@ -31,6 +31,7 @@ import BlackMarketBanking from './pages/BlackMarketBanking';
 import PlayerAutomationCenter from './pages/PlayerAutomationCenter';
 import CreatorStudio from './pages/CreatorStudio';
 import CreatorStockExchange from './pages/CreatorStockExchange';
+import InfluencerDashboard from './pages/InfluencerDashboard';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -190,6 +191,11 @@ const AuthenticatedApp = () => {
       <Route path="/CreatorStockExchange" element={
         <LayoutWrapper currentPageName="CreatorStockExchange">
           <CreatorStockExchange />
+        </LayoutWrapper>
+      } />
+      <Route path="/InfluencerDashboard" element={
+        <LayoutWrapper currentPageName="InfluencerDashboard">
+          <InfluencerDashboard />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
