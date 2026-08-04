@@ -55,7 +55,7 @@
     },
     "revenue_share_pct": {
       "type": "number",
-      "default": 5,
+      "default": 7,
       "minimum": 0,
       "maximum": 10,
       "description": "Percent of revenue shared with investors (0-10)"

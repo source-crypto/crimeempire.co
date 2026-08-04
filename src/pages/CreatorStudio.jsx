@@ -3,8 +3,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Users, Eye, DollarSign, TrendingUp, Activity, Star } from 'lucide-react';
 import { toast } from 'sonner';
+import { processBroadcast } from '@/lib/broadcastEngine';
 
 const CREATOR_TYPES = [
   { value: 'streamer', label: 'Streamer' },
@@ -63,6 +65,13 @@ export default function CreatorStudio() {
     onError: (e) => toast.error(e.message),
   });
 
+  const [broadcastResult, setBroadcastResult] = useState(null);
+  const broadcastMutation = useMutation({
+    mutationFn: () => processBroadcast(creator),
+    onSuccess: (res) => { setBroadcastResult(res); qc.invalidateQueries(); toast.success(`Broadcast earned $${res.revenue.toLocaleString()}`); },
+    onError: (e) => toast.error(e.message),
+  });
+
   if (!player) return <div className="text-gray-400 p-8 text-center">Loading player profile…</div>;
 
   if (!creator) {
@@ -105,6 +114,29 @@ export default function CreatorStudio() {
         <StatCard icon={TrendingUp} label="Share Price" value={`$${creator.share_price.toFixed(2)}`} color="bg-purple-600" />
         <StatCard icon={Star} label="Market Value" value={`$${Math.round(creator.market_value).toLocaleString()}`} color="bg-pink-600" />
       </div>
+      <Card className="glass-panel border-red-500/30"><CardContent className="p-4">
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-sm font-semibold text-gray-300 uppercase">Go Live — Broadcast</h3>
+          <Badge className="bg-red-600/80 text-xs">🔴 Live</Badge>
+        </div>
+        <p className="text-xs text-gray-500 mb-3">
+          Monetize your {creator.followers.toLocaleString()} followers at $4,000 each. City tax (18%) funds the treasury, investors receive {creator.revenue_share_pct}% dividends, and you keep the rest. Each broadcast grows your share liquidity pool.
+        </p>
+        <Button onClick={() => broadcastMutation.mutate()} disabled={broadcastMutation.isPending || creator.followers === 0} className="bg-red-600 hover:bg-red-500">
+          {broadcastMutation.isPending ? 'Broadcasting…' : '🔴 Go Live'}
+        </Button>
+        {creator.followers === 0 && <p className="text-xs text-amber-400 mt-2">Gain followers before going live.</p>}
+        {broadcastResult && (
+          <div className="mt-3 space-y-1 text-sm border-t border-slate-700 pt-2">
+            <div className="flex justify-between"><span className="text-gray-500">Gross Revenue</span><span className="text-amber-300">${broadcastResult.revenue.toLocaleString()}</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">City Tax (18%)</span><span className="text-red-300">-${broadcastResult.taxAmount.toLocaleString()}</span></div>
+            <div className="flex justify-between"><span className="text-gray-500">Investor Dividends ({creator.revenue_share_pct}%)</span><span className="text-purple-300">-${broadcastResult.dividendPool.toLocaleString()}</span></div>
+            <div className="flex justify-between border-t border-slate-700 pt-1"><span className="text-gray-300 font-medium">Your Net Payout</span><span className="text-green-300 font-bold">${broadcastResult.creatorNet.toLocaleString()}</span></div>
+            <div className="text-xs text-gray-600">Distributed to {broadcastResult.investorCount} investor(s)</div>
+          </div>
+        )}
+      </CardContent></Card>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Card className="glass-panel border-purple-500/20"><CardContent className="p-4">
           <h3 className="text-sm font-semibold text-gray-300 uppercase mb-3">Revenue-Share Policy</h3>
