@@ -1,0 +1,85 @@
+{
+  "name": "PlayerAutomation",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner of this automation config"
+    },
+    "username": {
+      "type": "string"
+    },
+    "assistants": {
+      "type": "array",
+      "description": "Per-assistant AI automation settings",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "financial",
+              "logistics",
+              "research",
+              "construction",
+              "business",
+              "creator",
+              "city",
+              "trading",
+              "analytics"
+            ]
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": false
+          },
+          "level": {
+            "type": "number",
+            "default": 2,
+            "minimum": 1,
+            "maximum": 4,
+            "description": "1=Manual, 2=Assisted, 3=Automated, 4=Autonomous"
+          },
+          "budget_limit": {
+            "type": "number",
+            "default": 0
+          },
+          "permission_scope": {
+            "type": "string",
+            "enum": [
+              "read_only",
+              "advisory",
+              "execute_approved",
+              "full_execute"
+            ],
+            "default": "read_only"
+          },
+          "notify": {
+            "type": "boolean",
+            "default": true
+          },
+          "performance_score": {
+            "type": "number",
+            "default": 50,
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "player_id"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

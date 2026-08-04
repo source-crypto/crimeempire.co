@@ -28,6 +28,7 @@ import CommandCenter from './pages/CommandCenter';
 import CompetitorIntel from './pages/CompetitorIntel';
 import TaxDashboard from './pages/TaxDashboard';
 import BlackMarketBanking from './pages/BlackMarketBanking';
+import PlayerAutomationCenter from './pages/PlayerAutomationCenter';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -172,6 +173,11 @@ const AuthenticatedApp = () => {
       <Route path="/BlackMarketBanking" element={
         <LayoutWrapper currentPageName="BlackMarketBanking">
           <BlackMarketBanking />
+        </LayoutWrapper>
+      } />
+      <Route path="/PlayerAutomationCenter" element={
+        <LayoutWrapper currentPageName="PlayerAutomationCenter">
+          <PlayerAutomationCenter />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />
