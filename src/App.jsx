@@ -32,6 +32,7 @@ import PlayerAutomationCenter from './pages/PlayerAutomationCenter';
 import CreatorStudio from './pages/CreatorStudio';
 import CreatorStockExchange from './pages/CreatorStockExchange';
 import InfluencerDashboard from './pages/InfluencerDashboard';
+import LivingWorldHub from './pages/LivingWorldHub';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -196,6 +197,11 @@ const AuthenticatedApp = () => {
       <Route path="/InfluencerDashboard" element={
         <LayoutWrapper currentPageName="InfluencerDashboard">
           <InfluencerDashboard />
+        </LayoutWrapper>
+      } />
+      <Route path="/LivingWorldHub" element={
+        <LayoutWrapper currentPageName="LivingWorldHub">
+          <LivingWorldHub />
         </LayoutWrapper>
       } />
       <Route path="*" element={<PageNotFound />} />

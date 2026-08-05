@@ -1,0 +1,127 @@
+{
+  "name": "LifeSim",
+  "type": "object",
+  "properties": {
+    "player_id": {
+      "type": "string",
+      "description": "Owner of this life"
+    },
+    "username": {
+      "type": "string"
+    },
+    "age": {
+      "type": "number",
+      "default": 18,
+      "description": "In-game age"
+    },
+    "day_count": {
+      "type": "number",
+      "default": 1,
+      "description": "Days lived"
+    },
+    "time_of_day": {
+      "type": "number",
+      "default": 8,
+      "description": "Hour 0-24"
+    },
+    "energy": {
+      "type": "number",
+      "default": 80,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "hunger": {
+      "type": "number",
+      "default": 70,
+      "minimum": 0,
+      "maximum": 100,
+      "description": "100 = full"
+    },
+    "happiness": {
+      "type": "number",
+      "default": 70,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "health": {
+      "type": "number",
+      "default": 80,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "social": {
+      "type": "number",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 100
+    },
+    "career": {
+      "type": "string",
+      "default": "Unemployed"
+    },
+    "relationship_status": {
+      "type": "string",
+      "enum": [
+        "single",
+        "dating",
+        "married",
+        "divorced",
+        "widowed"
+      ],
+      "default": "single"
+    },
+    "partner_name": {
+      "type": "string"
+    },
+    "children": {
+      "type": "number",
+      "default": 0
+    },
+    "life_stage": {
+      "type": "string",
+      "enum": [
+        "youth",
+        "young_adult",
+        "adult",
+        "middle_aged",
+        "senior"
+      ],
+      "default": "youth"
+    },
+    "life_events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "day": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          }
+        }
+      },
+      "default": []
+    },
+    "last_tick_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "player_id"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
