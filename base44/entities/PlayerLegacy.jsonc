@@ -6,6 +6,41 @@
       "type": "string",
       "description": "Player ID"
     },
+    "generation": {
+      "type": "number",
+      "default": 1,
+      "description": "Which life in the dynasty this record closes"
+    },
+    "death_age": {
+      "type": "number",
+      "description": "Age at which this life ended"
+    },
+    "death_cause": {
+      "type": "string"
+    },
+    "lifespan_days": {
+      "type": "number",
+      "description": "Total days lived"
+    },
+    "estate_value": {
+      "type": "number",
+      "description": "Total wealth at death"
+    },
+    "inherited_wealth": {
+      "type": "number",
+      "description": "Amount passed to the heir"
+    },
+    "heir_name": {
+      "type": "string"
+    },
+    "legacy_title": {
+      "type": "string",
+      "description": "Title earned by this life"
+    },
+    "life_summary": {
+      "type": "string",
+      "description": "Plain-language summary of the life and estate"
+    },
     "legacy_score": {
       "type": "number",
       "default": 0,

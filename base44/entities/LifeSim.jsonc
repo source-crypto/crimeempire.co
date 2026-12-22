@@ -9,6 +9,19 @@
     "username": {
       "type": "string"
     },
+    "generation": {
+      "type": "number",
+      "default": 1,
+      "description": "Which life in the dynasty this is"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "alive",
+        "deceased"
+      ],
+      "default": "alive"
+    },
     "age": {
       "type": "number",
       "default": 18,
@@ -87,6 +100,22 @@
         "senior"
       ],
       "default": "youth"
+    },
+    "death_age": {
+      "type": "number",
+      "description": "Age at death"
+    },
+    "death_day": {
+      "type": "number",
+      "description": "Day of death"
+    },
+    "death_cause": {
+      "type": "string"
+    },
+    "inheritance_received": {
+      "type": "number",
+      "default": 0,
+      "description": "Wealth inherited from the previous generation"
     },
     "life_events": {
       "type": "array",

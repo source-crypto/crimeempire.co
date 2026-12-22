@@ -1,6 +1,7 @@
 import { base44 } from '@/api/base44Client';
 
-export const DAYS_PER_YEAR = 30;
+export const DAYS_PER_YEAR = 6;
+export const MAX_AGE = 90;
 export const NEED_KEYS = ['energy', 'hunger', 'health', 'happiness', 'social'];
 
 export const clamp = (v, min = 0, max = 100) => {
@@ -22,10 +23,23 @@ export function lifeStageFor(age) {
   return 'senior';
 }
 
+// Probability of dying on the next birthday. 0 below 60, guaranteed by MAX_AGE.
+// A well-cared-for life typically reaches the mid-70s; neglect hastens the end.
+export function deathChanceFor(age, health = 100) {
+  const a = num(age, 18);
+  if (a < 60) return 0;
+  if (a >= MAX_AGE) return 1;
+  const base = Math.pow(Math.max(0, (a - 62) / (MAX_AGE - 62)), 2.5);
+  const frailty = (100 - clamp(health)) / 600;
+  return Math.min(1, base + frailty);
+}
+
 export function defaultLifeState(player) {
   return {
     player_id: player.id,
     username: player.username || 'Citizen',
+    generation: 1,
+    status: 'alive',
     age: 18,
     day_count: 1,
     time_of_day: 8,
@@ -39,17 +53,18 @@ export function defaultLifeState(player) {
     partner_name: '',
     children: 0,
     life_stage: 'youth',
+    inheritance_received: 0,
     life_events: [],
     last_tick_at: new Date().toISOString(),
   };
 }
 
-// Fields safe to send back to the database (never id / audit fields).
 export const LIFE_PERSIST_FIELDS = [
-  'player_id', 'username', 'age', 'day_count', 'time_of_day',
+  'player_id', 'username', 'generation', 'status', 'age', 'day_count', 'time_of_day',
   'energy', 'hunger', 'health', 'happiness', 'social',
   'career', 'relationship_status', 'partner_name', 'children',
-  'life_stage', 'life_events', 'last_tick_at',
+  'life_stage', 'death_age', 'death_day', 'death_cause', 'inheritance_received',
+  'life_events', 'last_tick_at',
 ];
 
 export function toPersist(state) {
@@ -60,8 +75,20 @@ export function toPersist(state) {
   return out;
 }
 
+function markDead(s, events, cause) {
+  s.status = 'deceased';
+  s.health = 0;
+  s.death_age = s.age;
+  s.death_day = s.day_count;
+  s.death_cause = cause;
+  events.push({ day: s.day_count, title: `You passed away at ${s.age} (${cause}).`, type: 'death', death: true });
+  return s;
+}
+
 // Advance the simulation by one hour. Returns { state, events }.
 export function tick(state) {
+  if (state.status === 'deceased') return { state, events: [] };
+
   const events = [];
   const s = {
     ...state,
@@ -89,6 +116,9 @@ export function tick(state) {
     if (s.day_count % DAYS_PER_YEAR === 0) {
       s.age += 1;
       events.push({ day: s.day_count, title: `Happy Birthday — you turned ${s.age}.`, type: 'milestone' });
+      if (Math.random() < deathChanceFor(s.age, s.health)) {
+        return { state: markDead(s, events, 'Old age'), events };
+      }
     }
   }
 
@@ -97,6 +127,9 @@ export function tick(state) {
   if (s.happiness < 20) s.health = clamp(s.health - 1);
 
   if (s.health <= 0) {
+    if (s.age >= 60) {
+      return { state: markDead(s, events, 'Frailty'), events };
+    }
     s.health = 40;
     s.energy = clamp(s.energy + 20);
     events.push({ day: s.day_count, title: 'You collapsed from exhaustion and woke up in a clinic ($500 medical bill).', type: 'health', cost: 500 });
@@ -119,6 +152,9 @@ export const ACTIONS = {
 export function applyAction(state, actionKey, { employment, wealth = 0 } = {}) {
   const action = ACTIONS[actionKey];
   if (!action) return null;
+  if (state.status === 'deceased') {
+    return { blocked: true, message: 'This life has ended.', events: [] };
+  }
 
   const cost = action.cost || 0;
   if (cost > wealth) {
@@ -131,6 +167,12 @@ export function applyAction(state, actionKey, { employment, wealth = 0 } = {}) {
     const r = tick(s);
     s = r.state;
     events.push(...r.events);
+    if (s.status === 'deceased') break;
+  }
+
+  if (s.status === 'deceased') {
+    s.life_events = [...(state.life_events || []), ...events].slice(-30);
+    return { state: s, playerDelta: 0, transaction: null, events, message: 'This life has ended.', dead: true };
   }
 
   for (const key of NEED_KEYS) {
@@ -179,13 +221,101 @@ export function applyAction(state, actionKey, { employment, wealth = 0 } = {}) {
   return { state: s, playerDelta, transaction, events, message };
 }
 
-// Returns the canonical life record for a player, creating it once if missing.
+// ---- Legacy & inheritance ----
+
+export const LEGACY_TITLES = {
+  1: 'A Quiet Life',
+  2: 'A Notable Name',
+  3: 'A Respected Figure',
+  4: 'A City Legend',
+  5: 'An Immortal Dynasty',
+};
+
+export function legacyScoreFor(life, estate = 0) {
+  const years = Math.floor(num(life.day_count, 0) / DAYS_PER_YEAR);
+  const wealth = Math.min(5000, Math.floor(Math.max(0, num(estate, 0)) / 1000) * 10);
+  const happiness = Math.round(num(life.happiness, 0) * 5);
+  const social = Math.round(num(life.social, 0) * 3);
+  const family = num(life.children, 0) * 100 + (life.relationship_status === 'married' ? 150 : 0);
+  return Math.max(0, Math.round(years * 20 + wealth + happiness + social + family));
+}
+
+export function legacyTierFor(score) {
+  const s = num(score, 0);
+  if (s >= 3000) return 5;
+  if (s >= 2000) return 4;
+  if (s >= 1200) return 3;
+  if (s >= 600) return 2;
+  return 1;
+}
+
+// A higher legacy tier passes on a larger share of the estate.
+export function estateSplit(estate, tier) {
+  const e = Math.max(0, Math.round(num(estate, 0)));
+  const t = Math.min(5, Math.max(1, num(tier, 1)));
+  const passRate = Math.min(0.9, 0.5 + t * 0.08);
+  const passed = Math.floor(e * passRate);
+  return { passed, taxed: e - passed, passRate };
+}
+
+export function buildLegacy(life, estate) {
+  const score = legacyScoreFor(life, estate);
+  const tier = legacyTierFor(score);
+  const { passed, taxed } = estateSplit(estate, tier);
+  const years = Math.floor(num(life.day_count, 0) / DAYS_PER_YEAR);
+  const age = num(life.death_age, life.age);
+  const estateValue = Math.max(0, Math.round(num(estate, 0)));
+  return {
+    generation: num(life.generation, 1),
+    death_age: age,
+    death_cause: life.death_cause || 'Unknown',
+    lifespan_days: num(life.day_count, 0),
+    estate_value: estateValue,
+    inherited_wealth: passed,
+    legacy_score: score,
+    legacy_tier: tier,
+    legacy_title: LEGACY_TITLES[tier],
+    life_summary: `Generation ${num(life.generation, 1)} lived ${years} years, reaching age ${age}. Estate of $${estateValue.toLocaleString()} was split into $${passed.toLocaleString()} inherited and $${taxed.toLocaleString()} in estate taxes.`,
+    last_legacy_event: new Date().toISOString(),
+  };
+}
+
+export function createHeirLife(player, deceased, inheritance = 0) {
+  const generation = num(deceased.generation, 1) + 1;
+  const inherited = Math.max(0, Math.round(num(inheritance, 0)));
+  return {
+    player_id: player.id,
+    username: player.username || 'Citizen',
+    generation,
+    status: 'alive',
+    age: 18,
+    day_count: 1,
+    time_of_day: 8,
+    energy: 80,
+    hunger: 70,
+    happiness: 70,
+    health: 80,
+    social: 50,
+    career: 'Unemployed',
+    relationship_status: 'single',
+    partner_name: '',
+    children: 0,
+    life_stage: 'youth',
+    inheritance_received: inherited,
+    life_events: [{ day: 1, title: `Generation ${generation} begins — you inherit $${inherited.toLocaleString()}.`, type: 'milestone' }],
+    last_tick_at: new Date().toISOString(),
+  };
+}
+
+// Returns the most recent life record for a player, creating the first one if needed.
 export async function ensureLifeSim(player) {
   const existing = await base44.entities.LifeSim.filter({ player_id: player.id });
   if (existing.length > 0) {
-    const sorted = [...existing].sort(
-      (a, b) => new Date(a.created_date || 0) - new Date(b.created_date || 0)
-    );
+    const sorted = [...existing].sort((a, b) => {
+      const gen = num(b.generation, 1) - num(a.generation, 1);
+      if (gen !== 0) return gen;
+      return new Date(b.created_date || 0) - new Date(a.created_date || 0);
+    });
     return sorted[0];
   }
   return base44.entities.LifeSim.create(defaultLifeState(player));
