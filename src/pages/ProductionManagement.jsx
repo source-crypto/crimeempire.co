@@ -1,42 +1,151 @@
-import React from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Factory, TrendingUp, Package, AlertTriangle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Factory, Truck } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import ProductionStats from '@/components/production/ProductionStats';
+import ProductionFacilityCard from '@/components/production/ProductionFacilityCard';
+import ProductionActivityLog from '@/components/production/ProductionActivityLog';
+import SupplyNetworkPanel from '@/components/production/SupplyNetworkPanel';
+import CreateSupplyChainDialog from '@/components/production/CreateSupplyChainDialog';
+import {
+  runProduction, sellStock, resupplyFacility, coolDownFacility, toggleFacility,
+  shipViaSupplyChain, createSupplyChain, materialsFor,
+} from '@/lib/productionEngine';
 
 export default function ProductionManagement() {
-  const { data: user } = useQuery({
-    queryKey: ['user'],
-    queryFn: () => base44.auth.me()
-  });
+  const qc = useQueryClient();
+  const { toast } = useToast();
+  const [tab, setTab] = useState('facilities');
+  const [busy, setBusy] = useState(null);
+  const [routeOpen, setRouteOpen] = useState(false);
 
-  const { data: playerData } = useQuery({
+  const { data: user } = useQuery({ queryKey: ['user'], queryFn: () => base44.auth.me() });
+
+  const { data: player } = useQuery({
     queryKey: ['player', user?.email],
     queryFn: async () => {
       const players = await base44.entities.Player.filter({ created_by: user.email });
       return players[0];
     },
-    enabled: !!user
+    enabled: !!user,
   });
 
   const { data: enterprises = [] } = useQuery({
-    queryKey: ['enterprises', playerData?.id],
-    queryFn: () => base44.entities.CriminalEnterprise.filter({ owner_id: playerData.id }),
-    enabled: !!playerData
+    queryKey: ['enterprises', player?.id],
+    queryFn: () => base44.entities.CriminalEnterprise.filter({ owner_id: player.id }),
+    enabled: !!player,
   });
 
-  const { data: productionChains = [] } = useQuery({
-    queryKey: ['productionChains', playerData?.id],
-    queryFn: () => base44.entities.ProductionChain.filter({ owner_id: playerData.id }),
-    enabled: !!playerData
+  const enterpriseIds = enterprises.map((e) => e.id);
+
+  const { data: resources = [] } = useQuery({
+    queryKey: ['enterpriseResources', player?.id, enterpriseIds.join(',')],
+    queryFn: () => base44.entities.EnterpriseResource.filter({ enterprise_id: { $in: enterpriseIds } }),
+    enabled: enterpriseIds.length > 0,
   });
 
-  const totalProduction = enterprises.reduce((sum, ent) => sum + (ent.production_rate || 0), 0);
-  const totalStock = enterprises.reduce((sum, ent) => sum + (ent.current_stock || 0), 0);
-  const avgEfficiency = productionChains.length > 0
-    ? productionChains.reduce((sum, chain) => sum + (chain.efficiency || 100), 0) / productionChains.length
-    : 100;
+  const { data: supplyChains = [] } = useQuery({
+    queryKey: ['supplyChains', player?.id, enterpriseIds.join(',')],
+    queryFn: () => base44.entities.AdvancedSupplyChain.filter({ enterprise_id: { $in: enterpriseIds } }),
+    enabled: enterpriseIds.length > 0,
+  });
+
+  const { data: recipes = [] } = useQuery({
+    queryKey: ['productionChains', player?.id, enterpriseIds.join(',')],
+    queryFn: () => base44.entities.ProductionChain.filter({ enterprise_id: { $in: enterpriseIds } }),
+    enabled: enterpriseIds.length > 0,
+  });
+
+  const { data: logs = [] } = useQuery({
+    queryKey: ['productionLog', player?.id],
+    queryFn: async () => {
+      const page = await base44.entities.TransactionLog.filter(
+        { player_id: player.id, transaction_type: { $in: ['sale', 'purchase', 'trade'] } },
+        { sort: '-created_date', limit: 6 },
+      );
+      return page.items || [];
+    },
+    enabled: !!player,
+  });
+
+  const materialsByEnterprise = resources.reduce((acc, r) => {
+    if (r.resource_type === 'materials') acc[r.enterprise_id] = r;
+    return acc;
+  }, {});
+
+  const refresh = () => {
+    qc.invalidateQueries({ queryKey: ['enterprises'] });
+    qc.invalidateQueries({ queryKey: ['enterpriseResources'] });
+    qc.invalidateQueries({ queryKey: ['supplyChains'] });
+    qc.invalidateQueries({ queryKey: ['productionLog'] });
+    qc.invalidateQueries({ queryKey: ['player'] });
+  };
+
+  const act = async (key, fn) => {
+    setBusy(key);
+    try {
+      const message = await fn();
+      refresh();
+      if (message) toast({ title: message });
+    } catch (err) {
+      toast({ title: 'Action failed', description: err?.message || 'Something went wrong.', variant: 'destructive' });
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const handleProduce = (enterprise) => act(`produce-${enterprise.id}`, async () => {
+    const r = await runProduction({ enterprise, materials: materialsByEnterprise[enterprise.id] });
+    return `Produced ${r.units} ${r.output}.`;
+  });
+
+  const handleSell = (enterprise) => act(`sell-${enterprise.id}`, async () => {
+    const r = await sellStock({ enterprise, player });
+    return `Sold ${r.units} units for $${r.revenue.toLocaleString()}.`;
+  });
+
+  const handleResupply = (enterprise) => act(`resupply-${enterprise.id}`, async () => {
+    const amount = Math.max(50, materialsFor(enterprise) * 5);
+    const r = await resupplyFacility({ enterprise, materials: materialsByEnterprise[enterprise.id], player, amount });
+    return `Bought ${r.amount} materials for $${r.cost.toLocaleString()}.`;
+  });
+
+  const handleCoolDown = (enterprise) => act(`cool-${enterprise.id}`, async () => {
+    const r = await coolDownFacility({ enterprise, player });
+    return `Paid $${r.cost} to clear heat.`;
+  });
+
+  const handleToggle = (enterprise) => act(`toggle-${enterprise.id}`, async () => {
+    await toggleFacility({ enterprise });
+    return enterprise.is_active ? 'Facility taken offline.' : 'Facility brought online.';
+  });
+
+  const handleShip = (chain, enterprise) => act(`ship-${chain.id}`, async () => {
+    const r = await shipViaSupplyChain({ chain, enterprise, player });
+    return r.intercepted
+      ? `Shipment intercepted — recovered $${r.revenue.toLocaleString()}.`
+      : `Shipped ${r.units} units for $${r.revenue.toLocaleString()}.`;
+  });
+
+  const handleCreateRoute = async (form) => {
+    const enterprise = enterprises.find((e) => e.id === form.enterprise_id);
+    if (!enterprise) return;
+    setBusy('route');
+    try {
+      await createSupplyChain({ enterprise, ...form });
+      refresh();
+      setRouteOpen(false);
+      toast({ title: 'Route established.' });
+    } catch (err) {
+      toast({ title: 'Route failed', description: err?.message || 'Something went wrong.', variant: 'destructive' });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -47,133 +156,102 @@ export default function ProductionManagement() {
             Production Management
           </CardTitle>
           <p className="text-sm text-gray-400 mt-1">
-            Oversee your criminal production operations
+            Run your facilities, build stock, and move it through your routes
           </p>
         </CardHeader>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="glass-panel border-orange-500/20">
-          <CardContent className="p-4">
-            <p className="text-xs text-gray-400 mb-1">Active Enterprises</p>
-            <p className="text-2xl font-bold text-orange-400">{enterprises.length}</p>
-          </CardContent>
-        </Card>
-        
-        <Card className="glass-panel border-cyan-500/20">
-          <CardContent className="p-4">
-            <p className="text-xs text-gray-400 mb-1">Production Rate</p>
-            <p className="text-2xl font-bold text-cyan-400">{totalProduction}/hr</p>
-          </CardContent>
-        </Card>
-        
-        <Card className="glass-panel border-green-500/20">
-          <CardContent className="p-4">
-            <p className="text-xs text-gray-400 mb-1">Total Stock</p>
-            <p className="text-2xl font-bold text-green-400">{totalStock}</p>
-          </CardContent>
-        </Card>
-        
-        <Card className="glass-panel border-purple-500/20">
-          <CardContent className="p-4">
-            <p className="text-xs text-gray-400 mb-1">Efficiency</p>
-            <p className="text-2xl font-bold text-purple-400">{avgEfficiency.toFixed(0)}%</p>
-          </CardContent>
-        </Card>
+      <ProductionStats enterprises={enterprises} />
+
+      <div className="flex gap-2">
+        <Button
+          size="sm"
+          variant={tab === 'facilities' ? 'default' : 'outline'}
+          onClick={() => setTab('facilities')}
+          className={tab === 'facilities' ? 'bg-orange-600 hover:bg-orange-500' : 'border-orange-500/30 text-gray-300'}
+        >
+          <Factory className="w-4 h-4 mr-1" />Facilities
+        </Button>
+        <Button
+          size="sm"
+          variant={tab === 'routes' ? 'default' : 'outline'}
+          onClick={() => setTab('routes')}
+          className={tab === 'routes' ? 'bg-cyan-600 hover:bg-cyan-500' : 'border-cyan-500/30 text-gray-300'}
+        >
+          <Truck className="w-4 h-4 mr-1" />Supply Network
+        </Button>
       </div>
 
-      <Card className="glass-panel border-orange-500/20">
-        <CardHeader className="border-b border-orange-500/20">
-          <CardTitle className="text-white">Production Facilities</CardTitle>
-        </CardHeader>
-        <CardContent className="p-6">
+      {tab === 'facilities' && (
+        <>
           {enterprises.length === 0 ? (
-            <div className="text-center py-8">
-              <Factory className="w-16 h-16 text-gray-500 mx-auto mb-4" />
-              <p className="text-gray-400">No production facilities</p>
-              <p className="text-sm text-gray-500 mt-2">Create enterprises to start production</p>
-            </div>
+            <Card className="glass-panel border-orange-500/20">
+              <CardContent className="p-8 text-center">
+                <Factory className="w-16 h-16 text-gray-600 mx-auto mb-4" />
+                <p className="text-gray-400">No production facilities</p>
+                <p className="text-sm text-gray-500 mt-2 mb-4">Create an enterprise to start producing</p>
+                <Link to="/Enterprises">
+                  <Button size="sm" className="bg-orange-600 hover:bg-orange-500">Go to Enterprises</Button>
+                </Link>
+              </CardContent>
+            </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {enterprises.map((enterprise) => (
-                <div
+                <ProductionFacilityCard
                   key={enterprise.id}
-                  className="p-4 rounded-lg bg-slate-900/30 border border-orange-500/20"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div>
-                      <h3 className="text-white font-semibold">{enterprise.name}</h3>
-                      <p className="text-xs text-gray-400 capitalize">{enterprise.type.replace(/_/g, ' ')}</p>
-                    </div>
-                    <Badge className={enterprise.is_active ? 'bg-green-600' : 'bg-red-600'}>
-                      {enterprise.is_active ? 'Active' : 'Inactive'}
-                    </Badge>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-xs mb-3">
-                    <div>
-                      <p className="text-gray-400">Production</p>
-                      <p className="text-cyan-400 font-semibold">{enterprise.production_rate}/hr</p>
-                    </div>
-                    <div>
-                      <p className="text-gray-400">Stock</p>
-                      <p className="text-green-400 font-semibold">
-                        {enterprise.current_stock}/{enterprise.storage_capacity}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-gray-400">Heat</p>
-                      <p className={
-                        enterprise.heat_level > 70 ? 'text-red-400' :
-                        enterprise.heat_level > 40 ? 'text-yellow-400' : 'text-green-400'
-                      }>
-                        {enterprise.heat_level}%
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-gray-400">Level {enterprise.level}</span>
-                    <span className="text-green-400 font-semibold">
-                      Revenue: ${enterprise.total_revenue?.toLocaleString()}
-                    </span>
-                  </div>
-                </div>
+                  enterprise={enterprise}
+                  materials={materialsByEnterprise[enterprise.id]}
+                  busy={busy === `produce-${enterprise.id}` || busy === `sell-${enterprise.id}` ||
+                    busy === `resupply-${enterprise.id}` || busy === `cool-${enterprise.id}` ||
+                    busy === `toggle-${enterprise.id}`}
+                  onProduce={() => handleProduce(enterprise)}
+                  onSell={() => handleSell(enterprise)}
+                  onResupply={() => handleResupply(enterprise)}
+                  onCoolDown={() => handleCoolDown(enterprise)}
+                  onToggle={() => handleToggle(enterprise)}
+                />
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
 
-      {productionChains.length > 0 && (
-        <Card className="glass-panel border-cyan-500/20">
-          <CardHeader className="border-b border-cyan-500/20">
-            <CardTitle className="text-white">Production Chains</CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-3">
-              {productionChains.map((chain) => (
-                <div
-                  key={chain.id}
-                  className="p-3 rounded-lg bg-slate-900/30 border border-cyan-500/20"
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="text-white font-semibold">{chain.chain_name}</h4>
-                      <p className="text-xs text-gray-400">
-                        {chain.input_resource} → {chain.output_resource}
-                      </p>
-                    </div>
-                    <Badge className="bg-purple-600">
-                      Efficiency: {chain.efficiency}%
-                    </Badge>
+          {recipes.length > 0 && (
+            <Card className="glass-panel border-cyan-500/20">
+              <CardHeader className="border-b border-cyan-500/20 py-3">
+                <CardTitle className="text-white text-base">Production Recipes</CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 space-y-2">
+                {recipes.map((chain) => (
+                  <div key={chain.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="text-white truncate">{chain.chain_name}</span>
+                    <span className="text-purple-400 text-xs whitespace-nowrap">{chain.efficiency_rating ?? 100}% efficient</span>
                   </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </CardContent>
+            </Card>
+          )}
+        </>
       )}
+
+      {tab === 'routes' && (
+        <SupplyNetworkPanel
+          chains={supplyChains}
+          enterprises={enterprises}
+          busy={busy === 'route' || busy?.startsWith('ship-')}
+          onCreateRoute={() => setRouteOpen(true)}
+          onShip={handleShip}
+        />
+      )}
+
+      {logs.length > 0 && <ProductionActivityLog logs={logs} />}
+
+      <CreateSupplyChainDialog
+        open={routeOpen}
+        onOpenChange={setRouteOpen}
+        enterprises={enterprises}
+        onSubmit={handleCreateRoute}
+        busy={busy === 'route'}
+      />
     </div>
   );
 }
